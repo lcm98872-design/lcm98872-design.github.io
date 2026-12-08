@@ -91,13 +91,13 @@ title: "[4편] 회고: 첫 배포 이후 무엇을 바꿨나"
 
 <h3 id="erd-update">바뀐 ERD</h3>
 
-2편의 ERD 초안에서 테이블이 7개에서 9개로 늘었다. 바뀐 곳은 주황색 NEW로 표시했다.
+2편의 ERD 초안에서 테이블이 7개에서 9개로 늘었고, 12월에는 OCU·KCU 사이버강좌와 "직접 추가·역량 수정" 기능 때문에 칸이 더 늘었다. 바뀐 곳은 주황색 NEW로 표시했다.
 
 <div style="max-height:620px;overflow:auto;border:1px solid #e2e8f0;border-radius:8px;">
-<img src="/assets/img/2026-11-17-erd.svg" alt="이수학점 관리 웹서비스 ERD (2026-11-17 기준)" style="width:1520px;max-width:none;border:0;border-radius:0;display:block;">
+<img src="/assets/img/2026-12-08-erd.svg" alt="이수학점 관리 웹서비스 ERD (2026-12-08 기준)" style="width:1520px;max-width:none;border:0;border-radius:0;display:block;">
 </div>
 
-<p style="margin-top:.6rem;">🔍 <a href="/assets/img/2026-11-17-erd.svg" target="_blank" rel="noopener">ERD 크게 보기 (새 창)</a> · 상자 안에서 위아래·좌우로 스크롤해서 볼 수 있다.</p>
+<p style="margin-top:.6rem;">🔍 <a href="/assets/img/2026-12-08-erd.svg" target="_blank" rel="noopener">ERD 크게 보기 (새 창)</a> · 상자 안에서 위아래·좌우로 스크롤해서 볼 수 있다.</p>
 
 | 바뀐 곳 | 왜 |
 |---|---|
@@ -106,10 +106,15 @@ title: "[4편] 회고: 첫 배포 이후 무엇을 바꿨나"
 | `plans.user_id` 추가 (users와 1:N) | 계획을 만든 사람만 열고 저장할 수 있게 |
 | `plans.title` 추가 | 계획 이름 (내 계획 목록에 보이는 이름) |
 | `plans.term_max` 추가 | 학기마다 다른 최대 학점 (예: `{"2027-1": 21}`) |
+| `general_courses.category`에 `OCU`·`KCU` 추가 (12월) | 사이버강좌(OCU 104개, KCU 49개)를 교양 표에 넣고, 계산은 **자유선택**으로만 센다. 교양 영역·역량에는 안 들어간다 |
+| `courses.consortium` 추가 (12월) | `세계사의 이해`처럼 OCU와 KCU에 이름·학점이 똑같은 과목이 있어서, 어느 컨소시엄 과목인지로 구분한다 |
+| `plans.custom` 추가 (12월) | 목록에 없는 예전 과목 직접 추가, 학번마다 다른 역량 구분 직접 수정. 사용자 데이터라 교육과정 표에 넣지 않고 내 계획 안에만 저장한다 |
 
 `plans.code`는 남겨 뒀다. 코드로 불러오는 기능은 없앴지만, 지금도 계획 주소(`/plan/코드`)에 쓰인다.
 
-전공이 3개에서 23개로 늘어난 건 테이블 구조가 아니라 데이터만 바뀐 것이라 ERD는 그대로다.
+전공이 3개에서 23개로 늘어난 건 테이블 구조가 아니라 데이터만 바뀐 것이라 ERD에는 안 보인다. OCU·KCU도 새 테이블을 만들지 않고 기존 교양 표에 구분값만 더했다. 같은 과목 목록에서 고르고, 계산 규칙만 다르기 때문이다.
+
+`plans.custom`을 따로 테이블로 만들지 않은 이유: `plan_items.course_id`가 `courses`를 가리키는 외래 키라서, 직접 추가한 과목을 거기 넣으려면 `courses`에 행을 만들어야 한다. 그러면 다른 사용자 목록에도 보이게 된다. 그래서 `term_max`처럼 계획 한 줄 안에 JSON으로 두었다.
 
 ---
 
